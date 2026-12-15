@@ -1,0 +1,26 @@
+{
+  "cacheLookupSeconds" : 0.00038003921508789062,
+  "computeUnits" : "cpuAndGPU; Neural Engine excluded",
+  "frames" : {
+    "bass" : 343980,
+    "drums" : 343980,
+    "other" : 343980,
+    "vocals" : 343980
+  },
+  "passed" : true,
+  "peakResidentMemoryMiB" : 1067.640625,
+  "pipelineSeconds" : 3.2832819223403931,
+  "referencePredictionSeconds" : 1.9040449857711792,
+  "referenceSDRDecibels" : [
+    111.30334384560993,
+    129.17181321367315,
+    117.13411662208038,
+    84.31365573668154
+  ],
+  "stemPlayerClockFrames" : [
+    15960,
+    15960,
+    15959,
+    15959
+  ]
+}

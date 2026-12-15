@@ -1,0 +1,33 @@
+
+functionName: (null)
+inputs: (
+    "mix : MultiArray (Float32, 1 \U00d7 2 \U00d7 343980)",
+    "spec : MultiArray (Float32, 1 \U00d7 4 \U00d7 2048 \U00d7 336)"
+)
+outputs: (
+    "freq : MultiArray (Float32, 1 \U00d7 16 \U00d7 2048 \U00d7 336)",
+    "time : MultiArray (Float32, 1 \U00d7 8 \U00d7 343980)"
+)
+states: (
+)
+predictedFeatureName: (null)
+predictedProbabilitiesName: (null)
+classLabels: (null)
+updatable: NO
+trainingInputs: (
+)
+parameters: (
+)
+metadata: {
+    MLModelAuthorKey = "";
+    MLModelCreatorDefinedKey =     {
+        "com.github.apple.coremltools.conversion_date" = "2026-09-15";
+        "com.github.apple.coremltools.source" = "torch==2.7.0";
+        "com.github.apple.coremltools.source_dialect" = TorchScript;
+        "com.github.apple.coremltools.version" = "9.0";
+    };
+    MLModelDescriptionKey = "htdemucs (Meta, MIT) core for one 7.8 s segment; slurper does the STFT around it";
+    MLModelLicenseKey = MIT;
+    MLModelVersionStringKey = "";
+}
+Compilation and CPU model loading passed. This does NOT validate separation quality, preprocessing, or memory on iPhone.

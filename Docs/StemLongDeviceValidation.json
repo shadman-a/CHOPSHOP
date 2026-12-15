@@ -1,0 +1,15 @@
+{
+  "frames" : {
+    "bass" : 2682880,
+    "drums" : 2682880,
+    "other" : 2682880,
+    "vocals" : 2682880
+  },
+  "memoryAtCompletion" : {
+    "footprintMiB" : 1598.0967864990234,
+    "residentMiB" : 1034.578125
+  },
+  "passed" : true,
+  "seconds" : 21.634640097618103,
+  "sourceSeconds" : 60.836281179138325
+}

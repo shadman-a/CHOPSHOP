@@ -1,0 +1,61 @@
+{
+  "chunks": [
+    {
+      "chunk": 1,
+      "residentMiB": 722.453125,
+      "footprintMiB": 1593.5184326171875
+    },
+    {
+      "chunk": 2,
+      "residentMiB": 902.75,
+      "footprintMiB": 1612.2371826171875
+    },
+    {
+      "chunk": 3,
+      "residentMiB": 1053,
+      "footprintMiB": 1654.1746826171875
+    },
+    {
+      "chunk": 4,
+      "residentMiB": 1066.25,
+      "footprintMiB": 1631.3621826171875
+    },
+    {
+      "chunk": 5,
+      "residentMiB": 722.25,
+      "footprintMiB": 1614.331069946289
+    },
+    {
+      "chunk": 6,
+      "residentMiB": 944.890625,
+      "footprintMiB": 1587.737319946289
+    },
+    {
+      "chunk": 7,
+      "residentMiB": 1021.109375,
+      "footprintMiB": 1594.940444946289
+    },
+    {
+      "chunk": 8,
+      "residentMiB": 1028.296875,
+      "footprintMiB": 1624.6436386108398
+    },
+    {
+      "chunk": 9,
+      "residentMiB": 1028.484375,
+      "footprintMiB": 1619.4248886108398
+    },
+    {
+      "chunk": 10,
+      "residentMiB": 1028.71875,
+      "footprintMiB": 1617.7842636108398
+    },
+    {
+      "chunk": 11,
+      "residentMiB": 1034.5625,
+      "footprintMiB": 1598.2061614990234
+    }
+  ],
+  "maxResidentMiB": 1066.25,
+  "maxFootprintMiB": 1654.1746826171875
+}

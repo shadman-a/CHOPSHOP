@@ -1,0 +1,2 @@
+# Preserve upstream formatting and keep vendored code out of language statistics.
+Vendor/** linguist-vendored=true -whitespace

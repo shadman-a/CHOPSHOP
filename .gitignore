@@ -1,0 +1,23 @@
+.DS_Store
+.build/
+build/
+*.xcuserstate
+ModelsDownloaded/
+*.mlmodelc/
+
+# Local Xcode state and build output
+xcuserdata/
+DerivedData/
+.swiftpm/
+
+# Local credentials, signing files, and diagnostic output
+.env
+.env.*
+!.env.example
+*.p12
+*.mobileprovision
+*.log
+*.ips
+
+# Machine-specific setup notes
+Docs/DuoSimulatorSetup.md
