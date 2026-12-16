@@ -98,7 +98,7 @@ struct TrackView: View {
                 Text("Vocals, drums, bass, and everything else.").font(.subheadline).foregroundStyle(.secondary)
                 Button("Separate stems", systemImage: "waveform.path") { workspace.splitStems() }
                     .buttonStyle(.borderedProminent).controlSize(.large).disabled(workspace.busy != nil)
-                Text("Processed on your iPhone. Keep the app open while separating.").font(.caption).foregroundStyle(.secondary)
+                Text("Runs on your iPhone. Check the Live Activity for background progress.").font(.caption).foregroundStyle(.secondary)
             }
         }.shopPanel()
     }

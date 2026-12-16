@@ -1,4 +1,4 @@
-"""CHOPSHOP TestFlight build numbering and read-only processing checks."""
+"""CHOPSHOP TestFlight build numbering and verified internal delivery."""
 import base64
 import json
 import os
@@ -11,6 +11,7 @@ import urllib.request
 
 API = "https://api.appstoreconnect.apple.com"
 APP = "6847446523"
+INTERNAL_GROUP = "229e06ee-d65e-4a19-9911-a2f9dfd86504"
 
 
 def b64(data):
@@ -78,6 +79,38 @@ def preflight():
               1 + max((int(x.split(".")[0]) for x in versions), default=0)))
 
 
+def deliver_internal(build_id, version, number):
+    group_path = f"/v1/betaGroups/{INTERNAL_GROUP}"
+    group = request(group_path)["data"]
+    app = request(group_path + "/app")["data"]
+    if (not group["attributes"].get("isInternalGroup")
+            or group["attributes"].get("hasAccessToAllBuilds") is True
+            or group["attributes"].get("name") != "CHOPSHOP Internal"
+            or app["id"] != APP):
+        raise SystemExit("Refusing distribution: unexpected TestFlight group or app")
+    testers = list(items(group_path + "/betaTesters"))
+    if len(testers) != 1 or (
+        testers[0]["attributes"].get("firstName"), testers[0]["attributes"].get("lastName")
+    ) != ("Shadman", "Ahmed"):
+        raise SystemExit("Refusing distribution: the CHOPSHOP group is not limited to Shadman")
+
+    build_path = f"/v1/builds/{build_id}"
+    groups = lambda: {g["id"] for g in items(build_path + "/betaGroups")}
+    existing = groups()
+    if existing.difference({INTERNAL_GROUP}):
+        raise SystemExit("Unexpected groups already linked to this internal build")
+    detail = request(build_path + "/buildBetaDetail")["data"]["attributes"]
+    if detail["internalBuildState"] not in ("READY_FOR_BETA_TESTING", "IN_BETA_TESTING"):
+        return False
+    if INTERNAL_GROUP not in existing:
+        request(build_path + "/relationships/betaGroups",
+                {"data": [{"type": "betaGroups", "id": INTERNAL_GROUP}]})
+    if groups() != {INTERNAL_GROUP}:
+        raise SystemExit("Could not verify CHOPSHOP internal group assignment")
+    print(f"Verified CHOPSHOP iOS {version} ({number}) available to the sole internal tester: {build_id}")
+    return True
+
+
 def verify(version, number):
     for attempt in range(20):
         builds = items("/v1/builds", {"filter[app]": APP, "filter[version]": number})
@@ -94,10 +127,11 @@ def verify(version, number):
                 raise SystemExit(f"Apple marked build {number} as {state} or expired")
             if state == "VALID":
                 print(f"Verified CHOPSHOP iOS {version} ({number}) processed in App Store Connect.")
-                return
+                if deliver_internal(build["id"], version, number):
+                    return
         if attempt < 19:
             time.sleep(20)
-    raise SystemExit(f"Apple processing not verified yet for CHOPSHOP {version} ({number}); upload already attempted successfully.")
+    raise SystemExit(f"Apple processing or internal delivery not verified yet for CHOPSHOP {version} ({number}); upload already attempted successfully.")
 
 
 if __name__ == "__main__":

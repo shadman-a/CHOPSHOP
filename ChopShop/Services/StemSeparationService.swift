@@ -6,12 +6,13 @@ actor StemSeparationService {
     static let modelVersion = "htdemucs-fp32-f46494c3-v1"
     private var model: DemucsCore?
     private var modelURL: URL?
+    private var modelUsesGPU: Bool?
     struct Manifest: Codable {
         var version: String
         var frames: Int64
         var files: [String: String]
     }
-    func separate(source: URL, modelURL: URL, progress: @Sendable (Double) async -> Void) async throws -> [String: String] {
+    func separate(source: URL, modelURL: URL, allowGPU: Bool = true, progress: @Sendable (Double) async -> Void) async throws -> [String: String] {
         let log = StemDiagnostics(directory: source.deletingLastPathComponent())
         log.record("start", fields: ["model": Self.modelVersion])
         var completed = false
@@ -35,9 +36,10 @@ actor StemSeparationService {
             return manifest.files.mapValues { folder + "/" + $0 }
         }
         try Task.checkCancellation()
-        if model == nil || self.modelURL != modelURL {
-            model = try DemucsCore(url: modelURL)
+        if model == nil || self.modelURL != modelURL || modelUsesGPU != allowGPU {
+            model = try DemucsCore(url: modelURL, computeUnits: allowGPU ? .cpuAndGPU : .cpuOnly)
             self.modelURL = modelURL
+            modelUsesGPU = allowGPU
         }
         log.record("model_loaded")
         guard let model else { throw AudioFailure("Unable to load the stem model.") }
@@ -107,10 +109,11 @@ actor StemSeparationService {
         }
         let manifest = Manifest(version: Self.modelVersion, frames: input.length, files: files)
         try JSONEncoder().encode(manifest).write(to: scratch.appendingPathComponent("complete.json"), options: .atomic)
+        try Task.checkCancellation()
         if FileManager.default.fileExists(atPath: target.path) { try FileManager.default.removeItem(at: target) }
         try FileManager.default.moveItem(at: scratch, to: target)
         completed = true; log.record("completed", fields: ["frames": input.length])
         return files.mapValues { folder + "/" + $0 }
     }
-    func unload() { model = nil; modelURL = nil }
+    func unload() { model = nil; modelURL = nil; modelUsesGPU = nil }
 }

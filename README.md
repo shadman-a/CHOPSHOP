@@ -44,10 +44,10 @@ The model fetch script downloads a pinned FP32 HTDemucs Core ML package and chec
 1. Tap **+** to add a song from YouTube or Files.
 2. Open a track and press **Play**.
 3. Adjust **Pitch** and **Speed** independently.
-4. Tap **Separate stems**, keeping CHOPSHOP open until processing finishes.
+4. Tap **Separate stems** to start an on-device split.
 5. Use the stem mixer to isolate or rebalance the parts.
 
-Playback is configured to continue when the screen is locked or you switch apps. Stem separation requires the app to remain in the foreground.
+Playback is configured to continue when the screen is locked or you switch apps. Stem separation and YouTube downloads can continue after locking the screen or switching apps when iOS grants a continued processing task. iOS shows progress and cancellation in a system Live Activity. Force-quitting stops the job, and iOS can end it under resource pressure. If background time is unavailable, the app asks you to keep it open. Background-compatible splits use the CPU and can be slower.
 
 ## YouTube downloader status
 
