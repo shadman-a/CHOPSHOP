@@ -1,6 +1,11 @@
 name: Upload CHOPSHOP to TestFlight
 on:
   workflow_dispatch:
+    inputs:
+      existing_build:
+        description: 'Deliver an already uploaded iOS 1.0 build number (blank builds a new one)'
+        type: string
+        required: false
 permissions:
   contents: read
 concurrency:
@@ -14,10 +19,13 @@ jobs:
     environment: testflight
     steps:
       - uses: actions/checkout@v4
-      - run: swift test
-      - run: python3 Scripts/fetch_stem_model.py
-      - name: Sign, archive and upload
+      - if: inputs.existing_build == ''
+        run: swift test
+      - if: inputs.existing_build == ''
+        run: python3 Scripts/fetch_stem_model.py
+      - name: Upload or deliver internal build
         env:
+          EXISTING_BUILD: ${{ inputs.existing_build }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
@@ -33,6 +41,11 @@ jobs:
           umask 077
           printf '%s\n' "$ASC_PRIVATE_KEY" > "$work/AuthKey.p8"
           unset ASC_PRIVATE_KEY
+          if [[ -n "$EXISTING_BUILD" ]]; then
+            [[ "$EXISTING_BUILD" =~ ^[1-9][0-9]{0,8}$ ]] || { echo "Invalid build number"; exit 1; }
+            python3 Scripts/testflight_status.py verify "$work/AuthKey.p8" 1.0 "$EXISTING_BUILD"
+            exit 0
+          fi
           next_build="$(python3 Scripts/testflight_status.py preflight "$work/AuthKey.p8")"
           echo "Reserved CHOPSHOP build $next_build after checking Apple."
           auth=(-allowProvisioningUpdates
@@ -48,6 +61,7 @@ jobs:
           test -n "$(find "$app" -name 'htdemucs_fp32.mlmodelc' -print -quit)"
           plist="$app/Info.plist"
           test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$plist")" = 'com.shadmanahmed.ChopShop'
+          test "$(/usr/libexec/PlistBuddy -c 'Print ITSAppUsesNonExemptEncryption' "$plist")" = false
           build=$(/usr/libexec/PlistBuddy -c 'Print CFBundleVersion' "$plist")
           test "$build" = "$next_build" || { echo "Unexpected archived build number: $build"; exit 1; }
           cat > "$work/ExportOptions.plist" <<PLIST

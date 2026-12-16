@@ -95,17 +95,14 @@ def deliver_internal(build_id, version, number):
         raise SystemExit("Refusing distribution: the CHOPSHOP group is not limited to Shadman")
 
     build_path = f"/v1/builds/{build_id}"
-    groups = lambda: {g["id"] for g in items(build_path + "/betaGroups")}
-    existing = groups()
-    if existing.difference({INTERNAL_GROUP}):
-        raise SystemExit("Unexpected groups already linked to this internal build")
+    assigned = lambda: any(b["id"] == build_id for b in items(group_path + "/builds"))
     detail = request(build_path + "/buildBetaDetail")["data"]["attributes"]
     if detail["internalBuildState"] not in ("READY_FOR_BETA_TESTING", "IN_BETA_TESTING"):
         return False
-    if INTERNAL_GROUP not in existing:
-        request(build_path + "/relationships/betaGroups",
-                {"data": [{"type": "betaGroups", "id": INTERNAL_GROUP}]})
-    if groups() != {INTERNAL_GROUP}:
+    if not assigned():
+        request(group_path + "/relationships/builds",
+                {"data": [{"type": "builds", "id": build_id}]})
+    if not assigned():
         raise SystemExit("Could not verify CHOPSHOP internal group assignment")
     print(f"Verified CHOPSHOP iOS {version} ({number}) available to the sole internal tester: {build_id}")
     return True
@@ -126,6 +123,8 @@ def verify(version, number):
             if state in ("FAILED", "INVALID") or attributes.get("expired"):
                 raise SystemExit(f"Apple marked build {number} as {state} or expired")
             if state == "VALID":
+                if attributes.get("buildAudienceType") != "INTERNAL_ONLY":
+                    raise SystemExit("Refusing distribution: build is not marked internal-only")
                 print(f"Verified CHOPSHOP iOS {version} ({number}) processed in App Store Connect.")
                 if deliver_internal(build["id"], version, number):
                     return
